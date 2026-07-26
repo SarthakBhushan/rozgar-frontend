@@ -34,7 +34,7 @@ export default function ChatPage() {
   useEffect(() => {
     const token = localStorage.getItem('rozgar_token')
     const client = new Client({
-      webSocketFactory: () => new SockJS('/ws'),
+      webSocketFactory: () => new SockJS(`/ws?token=${localStorage.getItem('rozgar_token')}`),
       connectHeaders: { Authorization: `Bearer ${token}` },
       onConnect: () => {
         client.subscribe(`/topic/thread/${threadId}`, (msg) => {
