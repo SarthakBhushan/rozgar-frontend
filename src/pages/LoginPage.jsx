@@ -36,15 +36,15 @@ export default function LoginPage() {
         <div className="mb-8">
           <Link to="/" className="inline-flex items-center gap-2 mb-6">
             <div className="w-7 h-7 bg-navy-700 rounded flex items-center justify-center">
-              <span className="text-white font-bold text-xs">R</span>
+              <span className="text-white font-bold text-xs">K</span>
             </div>
-            <span className="font-bold text-sm text-gray-900">Rozgar</span>
+            <span className="font-bold text-sm text-gray-900">KaroBiz</span>
           </Link>
           <h1 className="text-2xl font-bold text-gray-900 mb-1">Sign in</h1>
           <p className="text-sm text-gray-500">
             Don't have an account?{' '}
             <Link to="/register" className="text-ember-500 font-medium hover:text-ember-600">
-              Join Rozgar
+              Join KaroBiz
             </Link>
           </p>
         </div>

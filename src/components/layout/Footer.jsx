@@ -8,9 +8,9 @@ export default function Footer() {
           <div>
             <div className="flex items-center gap-2 mb-3">
               <div className="w-6 h-6 bg-navy-700 rounded flex items-center justify-center">
-                <span className="text-white font-bold text-xs">R</span>
+                <span className="text-white font-bold text-xs">K</span>
               </div>
-              <span className="font-bold text-sm text-gray-900">Rozgar</span>
+              <span className="font-bold text-sm text-gray-900">KaroBiz</span>
             </div>
             <p className="text-xs text-gray-500 leading-relaxed">
               B2B marketplace for Indian businesses. Verified. Transparent. Local.
@@ -42,7 +42,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="border-t border-gray-200 pt-6 flex flex-col sm:flex-row justify-between items-center gap-2">
-          <p className="text-xs text-gray-400">© 2024 Rozgar Technologies Pvt. Ltd. All rights reserved.</p>
+          <p className="text-xs text-gray-400">© 2024 KaroBiz Technologies Pvt. Ltd. All rights reserved.</p>
           <p className="text-xs text-gray-400">Made in India 🇮🇳</p>
         </div>
       </div>

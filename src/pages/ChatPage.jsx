@@ -33,8 +33,11 @@ export default function ChatPage() {
   // WebSocket connection
   useEffect(() => {
     const token = localStorage.getItem('rozgar_token')
+    const apiBase = import.meta.env.VITE_API_URL || '/api/v1'
+    const wsBase = import.meta.env.VITE_WS_URL || (apiBase.startsWith('http') ? apiBase.replace(/\/api\/v1\/?$/, '') + '/ws' : '/ws')
+
     const client = new Client({
-      webSocketFactory: () => new SockJS(`/ws?token=${localStorage.getItem('rozgar_token')}`),
+      webSocketFactory: () => new SockJS(`${wsBase}?token=${token}`),
       connectHeaders: { Authorization: `Bearer ${token}` },
       onConnect: () => {
         client.subscribe(`/topic/thread/${threadId}`, (msg) => {

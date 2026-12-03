@@ -1,8 +1,12 @@
-import { ShieldCheck, MessageSquare, TrendingUp, CheckCircle, ChevronDown } from 'lucide-react'
+import { ShieldCheck, MessageSquare, TrendingUp, CheckCircle, ChevronDown, Package, ImageOff } from 'lucide-react'
 import { useState } from 'react'
 import IndiaNetworkAnimation from '../components/home/IndiaNetworkAnimation'
 import ConveyorAnimation from '../components/home/ConveyorAnimation'
 import { Link, useNavigate } from 'react-router-dom'
+import { useCategories, useBrowseCatalog } from '../hooks/useApi'
+import { formatCurrency } from '../lib/utils'
+import Spinner from '../components/ui/Spinner'
+import EmptyState from '../components/ui/EmptyState'
 
 const SERVICES = [
   { icon: '🔧', label: 'Manufacturing', desc: 'Raw materials, components, bulk orders' },
@@ -27,11 +31,11 @@ const TESTIMONIALS = [
 ]
 
 const FAQS = [
-  { q: 'Is Rozgar free to use?', a: 'Listing your business and browsing is free. We charge a small platform fee only when a deal is closed.' },
+  { q: 'Is KaroBiz free to use?', a: 'Listing your business and browsing is free. We charge a small platform fee only when a deal is closed.' },
   { q: 'How does business verification work?', a: 'We verify your GST number and PAN with government databases. Most verifications complete within 24 hours.' },
   { q: 'What if I have a dispute with a seller?', a: 'Our team mediates disputes. Payment is held safely and released only after delivery confirmation.' },
-  { q: 'Can I use Rozgar without a registered business?', a: 'Yes — individual buyers can post RFQs without GST. Sellers must be registered businesses.' },
-  { q: 'Which cities does Rozgar operate in?', a: 'All major Indian cities. Our seller network is strongest in Mumbai, Delhi, Surat, Coimbatore, Ludhiana, and Ahmedabad.' },
+  { q: 'Can I use KaroBiz without a registered business?', a: 'Yes — individual buyers can post RFQs without GST. Sellers must be registered businesses.' },
+  { q: 'Which cities does KaroBiz operate in?', a: 'All major Indian cities. Our seller network is strongest in Mumbai, Delhi, Surat, Coimbatore, Ludhiana, and Ahmedabad.' },
 ]
 
 function FAQ({ q, a }) {
@@ -50,6 +54,94 @@ function FAQ({ q, a }) {
   )
 }
 
+function ProductCard({ item }) {
+  return (
+    <Link to={`/products/${item.id}`} className="card hover:border-navy-700 hover:shadow-sm transition-all group flex flex-col">
+      <div className="aspect-square rounded bg-gray-50 border border-gray-100 mb-3 overflow-hidden flex items-center justify-center">
+        {item.imageUrl ? (
+          <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover" />
+        ) : (
+          <ImageOff className="w-6 h-6 text-gray-300" />
+        )}
+      </div>
+      <h3 className="text-sm font-semibold text-gray-900 mb-1 line-clamp-1 group-hover:text-navy-700 transition-colors">
+        {item.name}
+      </h3>
+      <p className="text-xs text-gray-500 mb-2 line-clamp-1">
+        {item.businessName ? `${item.businessName}${item.businessCity ? ` · ${item.businessCity}` : ''}` : 'Seller not listed'}
+      </p>
+      <div className="mt-auto flex items-center justify-between">
+        <span className="text-sm font-bold text-gray-900">
+          {formatCurrency(item.pricePerUnit)}<span className="text-xs font-normal text-gray-400">/{item.unit}</span>
+        </span>
+        {item.category && (
+          <span className="text-2xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">{item.category.name}</span>
+        )}
+      </div>
+    </Link>
+  )
+}
+
+function MarketplaceSection() {
+  const [categoryId, setCategoryId] = useState(null)
+  const { data: categories } = useCategories()
+  const { data: products, isLoading } = useBrowseCatalog({ categoryId: categoryId || undefined, size: 8 })
+
+  return (
+    <section className="py-16 bg-white border-b border-gray-100">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="flex items-end justify-between mb-6 flex-wrap gap-3">
+          <div>
+            <p className="text-xs font-semibold text-ember-500 uppercase tracking-widest mb-2">On the marketplace</p>
+            <h2 className="text-2xl font-bold text-gray-900">Browse products &amp; services</h2>
+          </div>
+          <Link to="/register" className="text-xs font-medium text-navy-700 hover:underline">
+            List your products →
+          </Link>
+        </div>
+
+        {categories?.length > 0 && (
+          <div className="flex items-center gap-2 flex-wrap mb-7">
+            <button
+              onClick={() => setCategoryId(null)}
+              className={`text-xs font-medium px-3 py-1.5 rounded-full border transition-colors ${
+                !categoryId ? 'bg-navy-700 text-white border-navy-700' : 'bg-white text-gray-600 border-gray-200 hover:border-navy-700'
+              }`}
+            >
+              All
+            </button>
+            {categories.map(c => (
+              <button
+                key={c.id}
+                onClick={() => setCategoryId(c.id)}
+                className={`text-xs font-medium px-3 py-1.5 rounded-full border transition-colors ${
+                  categoryId === c.id ? 'bg-navy-700 text-white border-navy-700' : 'bg-white text-gray-600 border-gray-200 hover:border-navy-700'
+                }`}
+              >
+                {c.name}{c.itemCount != null && ` (${c.itemCount})`}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {isLoading ? (
+          <div className="flex justify-center py-16"><Spinner size="lg" /></div>
+        ) : products?.content?.length === 0 ? (
+          <EmptyState
+            icon={<Package className="w-8 h-8 text-gray-300" />}
+            title="No products listed yet"
+            description="Be the first business to list a product or service on KaroBiz."
+          />
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            {products?.content?.map(item => <ProductCard key={item.id} item={item} />)}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
 export default function HomePage() {
   const navigate = useNavigate()
   return (
@@ -60,6 +152,10 @@ export default function HomePage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
+              <div className="flex items-center gap-2 mb-4">
+                <div className="w-7 h-7 bg-navy-700 rounded flex items-center justify-center text-white text-xs font-bold">K</div>
+                <span className="text-sm font-bold text-navy-700 tracking-tight">KaroBiz</span>
+              </div>
               <div className="inline-flex items-center gap-2 bg-green-50 border border-green-200 text-green-800 text-xs font-semibold px-3 py-1 rounded-full mb-5">
                 <span className="w-1.5 h-1.5 bg-green-500 rounded-full" />
                 GST-verified businesses only
@@ -69,7 +165,7 @@ export default function HomePage() {
                 Close deals that stick.
               </h1>
               <p className="text-base text-gray-600 leading-relaxed mb-7 max-w-md">
-                Rozgar connects Indian businesses with trusted suppliers and buyers.
+                KaroBiz connects Indian businesses with trusted suppliers and buyers.
                 Post a requirement, get quotes, negotiate directly, and close deals — all in one place.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 mb-9">
@@ -108,7 +204,7 @@ export default function HomePage() {
                   </div>
                   <div>
                     <div className="text-xs font-semibold text-gray-900">GST + PAN verified</div>
-                    <div className="text-2xs text-gray-500">Every seller on Rozgar</div>
+                    <div className="text-2xs text-gray-500">Every seller on KaroBiz</div>
                   </div>
                 </div>
               </div>
@@ -116,6 +212,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ── Marketplace (categories + products) ─────────────────────────── */}
+      <MarketplaceSection />
 
       {/* ── Trust bar ────────────────────────────────────────────────────── */}
       <section className="bg-navy-700 py-5">
@@ -140,7 +239,7 @@ export default function HomePage() {
       <section id="services" className="py-16 bg-white overflow-hidden">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 mb-8">
           <p className="text-xs font-semibold text-ember-500 uppercase tracking-widest mb-2">
-            What's on Rozgar
+            What's on KaroBiz
           </p>
           <div className="flex items-end justify-between">
             <h2 className="text-2xl font-bold text-gray-900">Every type of B2B business</h2>
@@ -195,7 +294,7 @@ export default function HomePage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="mb-10">
             <p className="text-xs font-semibold text-ember-500 uppercase tracking-widest mb-2">From our users</p>
-            <h2 className="text-2xl font-bold text-gray-900">Businesses that use Rozgar daily</h2>
+            <h2 className="text-2xl font-bold text-gray-900">Businesses that use KaroBiz daily</h2>
           </div>
           <div className="grid sm:grid-cols-3 gap-5">
             {TESTIMONIALS.map(t => (
@@ -224,7 +323,7 @@ export default function HomePage() {
         <div className="max-w-2xl mx-auto px-4 sm:px-6 text-center">
           <h2 className="text-2xl font-bold text-white mb-3">Ready to grow your business?</h2>
           <p className="text-sm text-blue-200 mb-7 leading-relaxed">
-            Join 4,800+ verified businesses already trading on Rozgar.
+            Join 4,800+ verified businesses already trading on KaroBiz.
             Free to join. No commission until you close a deal.
           </p>
           <div className="flex justify-center gap-3">

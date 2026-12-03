@@ -67,7 +67,7 @@ export default function MyRfqsPage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <Link to={`/rfq/${rfq.id}`} className="text-xs font-medium text-ember-500 hover:text-ember-600">
-                    View quotes ({rfq.quotes?.length ?? 0}) →
+                    View quotes ({rfq.quoteCount ?? rfq.quotes?.length ?? 0}) →
                   </Link>
                   {rfq.status === 'OPEN' || rfq.status === 'RESPONDED' || rfq.status === 'NEGOTIATING' ? (
                     <button

@@ -154,13 +154,15 @@ function QuoteCard({ quote, rfqId, rfqStatus, isBuyer, rfqBuyerUserId }) {
             {createOrder.isPending && <Spinner size="sm" />} Create order
           </button>
         )}
-        <button
-          className="btn-ghost text-xs py-1.5 px-3 flex items-center gap-1"
-          onClick={handleChat}
-          disabled={getOrCreateThread.isPending}
-        >
-          <MessageSquare className="w-3 h-3" /> Chat
-        </button>
+        {quote.status === 'ACCEPTED' && (
+          <button
+            className="btn-ghost text-xs py-1.5 px-3 flex items-center gap-1"
+            onClick={handleChat}
+            disabled={getOrCreateThread.isPending}
+          >
+            <MessageSquare className="w-3 h-3" /> Chat
+          </button>
+        )}
       </div>
     </div>
   )
@@ -170,13 +172,13 @@ export default function RfqDetailPage() {
   const { id } = useParams()
   const { user } = useAuth()
   const { data: rfq, isLoading } = useRfq(id)
-  const { data: quotes } = useRfqQuotes(id)
+  const isBuyer = user?.userId === rfq?.buyerUserId
+  const { data: quotes } = useRfqQuotes(id, { enabled: Boolean(id) && isBuyer })
   const [showQuoteForm, setShowQuoteForm] = useState(false)
 
   if (isLoading) return <div className="flex justify-center py-20"><Spinner size="lg" /></div>
   if (!rfq) return <div className="max-w-4xl mx-auto px-4 py-16 text-center text-gray-500">RFQ not found.</div>
 
-  const isBuyer = user?.userId === rfq.buyerUserId
   const canQuote = !isBuyer && (rfq.status === 'OPEN' || rfq.status === 'NEGOTIATING')
 
   return (
@@ -275,9 +277,9 @@ export default function RfqDetailPage() {
       )}
 
       {/* Seller sees quote count */}
-      {!isBuyer && rfq.quotes?.length > 0 && (
+      {!isBuyer && ((rfq.quoteCount ?? 0) > 0 || (rfq.quotes?.length ?? 0) > 0) && (
         <div className="text-sm text-gray-500 text-center py-6 bg-warm border border-gray-100 rounded-lg">
-          {rfq.quotes.length} quote{rfq.quotes.length !== 1 ? 's' : ''} submitted on this RFQ.
+          {rfq.quoteCount ?? rfq.quotes?.length} quote{(rfq.quoteCount ?? rfq.quotes?.length) !== 1 ? 's' : ''} submitted on this RFQ.
           Only the buyer can view individual quotes.
         </div>
       )}

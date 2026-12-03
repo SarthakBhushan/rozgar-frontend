@@ -28,3 +28,10 @@ export function ProtectedLayout() {
     </div>
   )
 }
+
+export function AdminProtectedLayout() {
+  const { isAuthenticated, user } = useAuth()
+  if (!isAuthenticated) return <Navigate to="/admin/login" replace />
+  if (user?.role !== 'ADMIN') return <Navigate to="/admin/login" replace />
+  return <Outlet />
+}

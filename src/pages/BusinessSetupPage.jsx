@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCreateBusiness, useMyBusiness, useUpdateBusiness } from '../hooks/useApi'
 import { getErrorMessage } from '../lib/utils'
@@ -20,24 +20,54 @@ const STATES = [
 
 export default function BusinessSetupPage() {
   const navigate = useNavigate()
-  const { data: existing } = useMyBusiness()
+  const { data: existing, isLoading } = useMyBusiness()
   const createBusiness = useCreateBusiness()
   const updateBusiness = useUpdateBusiness(existing?.id)
 
   const [form, setForm] = useState({
-    name: existing?.name || '',
-    description: existing?.description || '',
-    businessType: existing?.businessType || '',
-    gstNumber: existing?.gstNumber || '',
-    panNumber: existing?.panNumber || '',
-    city: existing?.city || '',
-    state: existing?.state || '',
-    pincode: existing?.pincode || '',
-    address: existing?.address || '',
-    phone: existing?.phone || '',
-    website: existing?.website || '',
+    name: '',
+    description: '',
+    businessType: '',
+    gstNumber: '',
+    panNumber: '',
+    city: '',
+    state: '',
+    pincode: '',
+    address: '',
+    phone: '',
+    website: '',
+    bankAccountNumber: '',
+    ifscCode: '',
+    accountHolderName: '',
+    bankName: '',
   })
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (existing) {
+      setForm({
+        name: existing.name || '',
+        description: existing.description || '',
+        businessType: existing.businessType || '',
+        gstNumber: existing.gstNumber || '',
+        panNumber: existing.panNumber || '',
+        city: existing.city || '',
+        state: existing.state || '',
+        pincode: existing.pincode || '',
+        address: existing.address || '',
+        phone: existing.phone || '',
+        website: existing.website || '',
+        bankAccountNumber: existing.bankAccountNumber || '',
+        ifscCode: existing.ifscCode || '',
+        accountHolderName: existing.accountHolderName || '',
+        bankName: existing.bankName || '',
+      })
+    }
+  }, [existing])
+
+  if (isLoading) {
+    return <div className="flex justify-center py-20"><Spinner size="lg" /></div>
+  }
 
   const isEdit = Boolean(existing)
 
@@ -45,14 +75,24 @@ export default function BusinessSetupPage() {
     return e => setForm(f => ({ ...f, [field]: e.target.value }))
   }
 
+  function setUppercase(field) {
+    return e => setForm(f => ({ ...f, [field]: e.target.value.toUpperCase() }))
+  }
+
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
     try {
+      const payload = { ...form }
+      if (!payload.description?.trim()) delete payload.description
+      if (!payload.gstNumber?.trim()) delete payload.gstNumber
+      if (!payload.panNumber?.trim()) delete payload.panNumber
+      if (!payload.website?.trim()) delete payload.website
+
       if (isEdit) {
-        await updateBusiness.mutateAsync(form)
+        await updateBusiness.mutateAsync(payload)
       } else {
-        await createBusiness.mutateAsync(form)
+        await createBusiness.mutateAsync(payload)
       }
       navigate('/dashboard')
     } catch (err) {
@@ -114,9 +154,9 @@ export default function BusinessSetupPage() {
             <div>
               <label className="label">GST number</label>
               <input
-                className="input font-mono text-xs"
+                className="input font-mono text-xs uppercase"
                 value={form.gstNumber}
-                onChange={set('gstNumber')}
+                onChange={setUppercase('gstNumber')}
                 placeholder="29AAAAA0000A1Z5"
                 maxLength={15}
               />
@@ -125,9 +165,9 @@ export default function BusinessSetupPage() {
             <div>
               <label className="label">PAN number</label>
               <input
-                className="input font-mono text-xs"
+                className="input font-mono text-xs uppercase"
                 value={form.panNumber}
-                onChange={set('panNumber')}
+                onChange={setUppercase('panNumber')}
                 placeholder="AAAAA0000A"
                 maxLength={10}
               />
@@ -169,6 +209,51 @@ export default function BusinessSetupPage() {
           <div>
             <label className="label">Website</label>
             <input className="input" value={form.website} onChange={set('website')} placeholder="https://yourcompany.com" type="url" />
+          </div>
+        </div>
+
+        {/* Banking details */}
+        <div className="card space-y-4">
+          <h2 className="text-sm font-semibold text-gray-900 border-b border-gray-100 pb-2">
+            Banking details
+            <span className="text-xs font-normal text-gray-500 ml-2">Required to receive payments</span>
+          </h2>
+          <div>
+            <label className="label">Account holder name *</label>
+            <input
+              className="input"
+              value={form.accountHolderName}
+              onChange={set('accountHolderName')}
+              placeholder="As per bank records"
+              required
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="label">Bank name *</label>
+              <input className="input" value={form.bankName} onChange={set('bankName')} placeholder="State Bank of India" required />
+            </div>
+            <div>
+              <label className="label">IFSC code *</label>
+              <input
+                className="input font-mono text-xs uppercase"
+                value={form.ifscCode}
+                onChange={setUppercase('ifscCode')}
+                placeholder="SBIN0001234"
+                maxLength={11}
+                required
+              />
+            </div>
+          </div>
+          <div>
+            <label className="label">Bank account number *</label>
+            <input
+              className="input"
+              value={form.bankAccountNumber}
+              onChange={set('bankAccountNumber')}
+              placeholder="Account number"
+              required
+            />
           </div>
         </div>
 

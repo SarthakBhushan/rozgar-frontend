@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import api from '../lib/api'
 import toast from 'react-hot-toast'
 import { getErrorMessage } from '../lib/utils'
@@ -10,6 +10,19 @@ export function useRegister() {
     mutationFn: (data) => api.post('/auth/register', data).then(r => r.data.data),
   })
 }
+
+export function useVerifyOtp() {
+  return useMutation({
+    mutationFn: (data) => api.post('/auth/verify-otp',data).then(r => r.data.data),
+  })
+}
+
+export function useResendOtp() {
+  return useMutation({
+    mutationFn: (data) => api.post('/auth/resend-otp', data).then(r => r.data.data),
+  })
+}
+
 
 export function useLogin() {
   return useMutation({
@@ -92,6 +105,40 @@ export function useCategories() {
   })
 }
 
+export function useBrowseCatalog(params = {}) {
+  return useQuery({
+    queryKey: ['browse-catalog', params],
+    queryFn: () => api.get('/catalog/browse', { params }).then(r => r.data.data),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useCatalogItem(id) {
+  return useQuery({
+    queryKey: ['catalog-item', id],
+    queryFn: () => api.get(`/catalog/${id}`).then(r => r.data.data),
+    enabled: Boolean(id),
+  })
+}
+
+export function useUploadCatalogImage(id) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (file) => {
+      const formData = new FormData()
+      formData.append('file', file)
+      return api.post(`/catalog/${id}/image`, formData).then(r => r.data.data)
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['my-catalog'] })
+      qc.invalidateQueries({ queryKey: ['catalog-item', id] })
+      qc.invalidateQueries({ queryKey: ['browse-catalog'] })
+      toast.success('Image uploaded')
+    },
+    onError: (e) => toast.error(getErrorMessage(e)),
+  })
+}
+
 export function useAddCatalogItem() {
   const qc = useQueryClient()
   return useMutation({
@@ -152,11 +199,11 @@ export function useRfq(id) {
   })
 }
 
-export function useRfqQuotes(rfqId) {
+export function useRfqQuotes(rfqId, options = {}) {
   return useQuery({
     queryKey: ['rfq-quotes', rfqId],
     queryFn: () => api.get(`/rfq/${rfqId}/quotes`).then(r => r.data.data),
-    enabled: Boolean(rfqId),
+    enabled: Boolean(rfqId) && (options.enabled ?? true),
   })
 }
 
@@ -339,6 +386,16 @@ export function useOrderInvoice(orderId) {
 }
 
 
+export function useOrderPayment(orderId) {
+  return useQuery({
+    queryKey: ['payment', String(orderId)],
+    queryFn: () =>
+      api.get(`/transactions/orders/${orderId}/payment`).then(r => r.data.data),
+    enabled: Boolean(orderId),
+    retry: false,
+  })
+}
+
 // ── Payment ──────────────────────────────────────────────────────────────
 export function useInitiatePayment() {
     return useMutation({
@@ -349,9 +406,17 @@ export function useInitiatePayment() {
 }
 
 export function useVerifyPayment() {
+    const qc = useQueryClient()
     return useMutation({
         mutationFn: ({ orderId, ...body }) =>
             api.post(`/transactions/orders/${orderId}/payment/verify`, body).then(r => r.data.data),
+        onSuccess: (_, variables) => {
+            qc.invalidateQueries({ queryKey: ['order', String(variables.orderId)] })
+            qc.invalidateQueries({ queryKey: ['invoice', String(variables.orderId)] })
+            qc.invalidateQueries({ queryKey: ['payment', String(variables.orderId)] })
+            qc.invalidateQueries({ queryKey: ['orders-buyer'] })
+            qc.invalidateQueries({ queryKey: ['orders-seller'] })
+        },
         onError: (e) => toast.error(getErrorMessage(e)),
     })
 }

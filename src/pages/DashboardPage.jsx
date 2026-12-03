@@ -43,7 +43,7 @@ export default function DashboardPage() {
         <div className="bg-amber-50 border border-amber-200 rounded-lg px-5 py-4 mb-6 flex items-center justify-between">
           <div>
             <div className="text-sm font-semibold text-amber-900">Set up your business profile</div>
-            <div className="text-xs text-amber-700 mt-0.5">Add your business details to start trading on Rozgar</div>
+            <div className="text-xs text-amber-700 mt-0.5">Add your business details to start trading on KaroBiz</div>
           </div>
           <Link to="/business/setup" className="btn-primary text-xs py-2 px-4 whitespace-nowrap">
             Set up now

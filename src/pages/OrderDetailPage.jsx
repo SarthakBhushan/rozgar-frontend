@@ -1,10 +1,10 @@
 import { useParams, Link } from 'react-router-dom'
-import { useOrder, useUpdateOrderStatus, useOrderInvoice } from '../hooks/useApi'
+import { useOrder, useUpdateOrderStatus, useOrderInvoice, useOrderPayment, useInitiatePayment, useVerifyPayment } from '../hooks/useApi'
 import { useAuth } from '../context/AuthContext'
 import Spinner from '../components/ui/Spinner'
 import StatusBadge from '../components/ui/StatusBadge'
-import { formatCurrency, formatDate, formatDateTime } from '../lib/utils'
-import { FileText, MessageSquare } from 'lucide-react'
+import { formatCurrency, formatDate, formatDateTime, getErrorMessage } from '../lib/utils'
+import { FileText, MessageSquare, CreditCard } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 const STATUS_FLOW = ['CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED']
@@ -39,24 +39,16 @@ export default function OrderDetailPage() {
   const { data: order, isLoading } = useOrder(id)
   const updateStatus = useUpdateOrderStatus(id)
   const { data: invoice } = useOrderInvoice(id)
+  const { data: payment } = useOrderPayment(id)
+
+  const initiatePaymentMutation = useInitiatePayment()
+  const verifyPaymentMutation = useVerifyPayment()
 
   if (isLoading) return <div className="flex justify-center py-20"><Spinner size="lg" /></div>
   if (!order) return <div className="max-w-4xl mx-auto px-4 py-16 text-center text-gray-500">Order not found.</div>
 
   const isBuyer = user?.userId === order.buyerUserId
   const isSeller = user?.userId === order.sellerUserId
-
-  const options = {
-    key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-    amount: PaymentAddress.amount * 100,
-    currency: "INR",
-    order_id: PaymentAddress.razorpayOrderId,
-    handler: async(response)=>{
-      await verifyPayment(response)
-    }
-  }
-  const rzp = new window.Razorpay(options)
-  rzp.open()
 
   const sellerActions = {
     CONFIRMED: { label: 'Mark as Processing', nextStatus: 'PROCESSING' },
@@ -77,36 +69,41 @@ export default function OrderDetailPage() {
     await updateStatus.mutateAsync(status)
   }
 
-  async function handleInitiatePayment() {
+  async function handlePay() {
     try {
-        const payment = await initiatePaymentMutation.mutateAsync(order.id)
-        
-        const options = {
-            key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-            amount: payment.amount * 100,
-            currency: payment.currency,
-            name: 'Rozgar',
-            description: `Order #${order.id}`,
-            order_id: payment.razorpayOrderId,
-            handler: async (response) => {
-                await verifyPaymentMutation.mutateAsync({
-                    orderId: order.id,
-                    razorpayOrderId: response.razorpay_order_id,
-                    razorpayPaymentId: response.razorpay_payment_id,
-                    razorpaySignature: response.razorpay_signature,
-                })
-                toast.success('Payment successful! Invoice generated.')
-                refetchOrder()
-            },
-            prefill: { name: user?.name, email: user?.email },
-            theme: { color: '#E8572A' },
-        }
-        const rzp = new window.Razorpay(options)
-        rzp.open()
+      const paymentData = await initiatePaymentMutation.mutateAsync(order.id)
+      
+      const options = {
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_test_placeholder',
+        amount: Math.round(paymentData.amount * 100),
+        currency: paymentData.currency || 'INR',
+        name: 'KaroBiz',
+        description: `Order #${order.id}`,
+        order_id: paymentData.razorpayOrderId,
+        handler: async (response) => {
+          try {
+            await verifyPaymentMutation.mutateAsync({
+              orderId: order.id,
+              razorpayOrderId: response.razorpay_order_id,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpaySignature: response.razorpay_signature,
+            })
+            toast.success('Payment successful! Invoice generated.')
+          } catch (err) {
+            toast.error(getErrorMessage(err))
+          }
+        },
+        prefill: { name: user?.name, email: user?.email },
+        theme: { color: '#E8572A' },
+      }
+      const rzp = new window.Razorpay(options)
+      rzp.open()
     } catch (err) {
-        toast.error(getErrorMessage(err))
+      toast.error(getErrorMessage(err))
     }
   }
+
+  const payableAmount = payment?.amount || (order.totalAmount * 1.18)
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
@@ -135,7 +132,7 @@ export default function OrderDetailPage() {
         )}
 
         {/* Order details grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
           <div className="bg-warm border border-gray-100 rounded px-3 py-2">
             <div className="text-2xs text-gray-400 mb-0.5">Quantity</div>
             <div className="text-sm font-semibold text-gray-900">{order.quantity} {order.unit}</div>
@@ -145,11 +142,15 @@ export default function OrderDetailPage() {
             <div className="text-sm font-semibold text-gray-900">{formatCurrency(order.pricePerUnit)}/{order.unit}</div>
           </div>
           <div className="bg-warm border border-gray-100 rounded px-3 py-2">
-            <div className="text-2xs text-gray-400 mb-0.5">Total amount</div>
-            <div className="text-sm font-bold text-navy-700">{formatCurrency(order.totalAmount)}</div>
+            <div className="text-2xs text-gray-400 mb-0.5">Base Total</div>
+            <div className="text-sm font-semibold text-gray-900">{formatCurrency(order.totalAmount)}</div>
+          </div>
+          <div className="bg-warm border border-gray-100 rounded px-3 py-2">
+            <div className="text-2xs text-gray-400 mb-0.5">Payable (incl. 18% GST)</div>
+            <div className="text-sm font-bold text-navy-700">{formatCurrency(payableAmount)}</div>
           </div>
           {order.deliveryLocation && (
-            <div className="bg-warm border border-gray-100 rounded px-3 py-2 col-span-2">
+            <div className="bg-warm border border-gray-100 rounded px-3 py-2 col-span-2 sm:col-span-4">
               <div className="text-2xs text-gray-400 mb-0.5">Delivery to</div>
               <div className="text-sm font-semibold text-gray-900">{order.deliveryLocation}</div>
             </div>
@@ -177,6 +178,21 @@ export default function OrderDetailPage() {
 
       {/* Actions */}
       <div className="flex flex-wrap gap-3 mb-5">
+        {isBuyer && payment?.status !== 'SUCCESS' && order.status !== 'CANCELLED' && (
+          <button
+            className="btn-primary bg-green-600 hover:bg-green-700 border-green-600 flex items-center gap-2"
+            onClick={handlePay}
+            disabled={initiatePaymentMutation.isPending || verifyPaymentMutation.isPending}
+          >
+            {(initiatePaymentMutation.isPending || verifyPaymentMutation.isPending) ? (
+              <Spinner size="sm" />
+            ) : (
+              <CreditCard className="w-4 h-4" />
+            )}
+            {payment?.status === 'FAILED' ? 'Retry Payment' : `Pay ${formatCurrency(payableAmount)}`}
+          </button>
+        )}
+
         {currentSellerAction && (
           <button
             className="btn-primary flex items-center gap-2"
@@ -237,7 +253,9 @@ export default function OrderDetailPage() {
       ) : order.status !== 'CANCELLED' && (
         <div className="card border-dashed text-center py-8">
           <FileText className="w-6 h-6 text-gray-300 mx-auto mb-2" />
-          <p className="text-sm text-gray-500">Invoice will be generated after payment is confirmed.</p>
+          <p className="text-sm text-gray-500">
+            {payment?.status === 'SUCCESS' ? 'Invoice is being processed...' : 'Invoice will be generated after payment is confirmed.'}
+          </p>
         </div>
       )}
     </div>

@@ -20,9 +20,9 @@ export default function Navbar() {
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2">
           <div className="w-7 h-7 bg-navy-700 rounded flex items-center justify-center">
-            <span className="text-white font-bold text-xs">R</span>
+            <span className="text-white font-bold text-xs">K</span>
           </div>
-          <span className="font-bold text-base text-gray-900 tracking-tight">Rozgar</span>
+          <span className="font-bold text-base text-gray-900 tracking-tight">KaroBiz</span>
         </Link>
 
         {/* Desktop nav */}
@@ -55,7 +55,7 @@ export default function Navbar() {
           ) : (
             <>
               <Link to="/login" className="btn-ghost">Sign in</Link>
-              <Link to="/register" className="btn-primary">Join Rozgar</Link>
+              <Link to="/register" className="btn-primary">Join KaroBiz</Link>
             </>
           )}
         </div>

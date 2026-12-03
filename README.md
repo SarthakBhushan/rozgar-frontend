@@ -1,18 +1,14 @@
-# 🌐 Rozgar Frontend
+# 🌐 KaroBiz Frontend (Rozgar)
 
 <div align="center">
 
-![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react)
-![Vite](https://img.shields.io/badge/Vite-Build-646CFF?style=for-the-badge&logo=vite)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?style=for-the-badge&logo=tailwindcss)
-![React Router](https://img.shields.io/badge/React_Router-Routing-CA4245?style=for-the-badge&logo=reactrouter)
-![Axios](https://img.shields.io/badge/Axios-API-5A29E4?style=for-the-badge)
-![WebSocket](https://img.shields.io/badge/WebSocket-Real--Time-green?style=for-the-badge)
+![React](https://img.shields.io/badge/React-18.3-61DAFB?style=for-the-badge&logo=react)
+![Vite](https://img.shields.io/badge/Vite-5.3-646CFF?style=for-the-badge&logo=vite)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38BDF8?style=for-the-badge&logo=tailwindcss)
+![React Query](https://img.shields.io/badge/React_Query-5.51-FF4154?style=for-the-badge&logo=reactquery)
+![React Router](https://img.shields.io/badge/React_Router-6.26-CA4245?style=for-the-badge&logo=reactrouter)
 
-**Modern React frontend for Rozgar — a B2B marketplace connecting buyers and verified suppliers across India.**
-
-<img width="927" height="404" alt="Screenshot 2026-07-11 140125" src="https://github.com/user-attachments/assets/759e084f-acd9-4740-86e6-6fe5997be205" />
-
+**Modern B2B marketplace application connecting buyers and verified suppliers across India.**
 
 </div>
 
@@ -20,94 +16,35 @@
 
 # 📖 Overview
 
-Rozgar Frontend is a responsive single-page application built with **React** and **Vite** that enables businesses to discover suppliers, manage RFQs, negotiate quotations, communicate in real time, and track orders through an intuitive interface.
-
-The application focuses on providing a fast, responsive, and user-friendly experience for buyers, suppliers, and administrators.
+KaroBiz Frontend is a single-page application built with **React 18**, **Vite 5**, **Tailwind CSS 3**, and **React Query 5**. It provides a clean B2B interface for browsing business directories, posting RFQs, evaluating seller quotations, chatting in real-time, and managing orders and payments via Razorpay.
 
 ---
 
 # ✨ Features
 
-## 👤 Authentication
+### 👤 User Authentication
+- Email registration with 6-digit OTP verification
+- JWT session management with auto-logout handling
+- Protected routes for buyers, sellers, and administrators
 
-- Secure Login
-- User Registration
-- JWT Authentication
-- Protected Routes
-- Forgot Password
-- Email Verification
+### 🏢 Business Profile & Catalog
+- Business setup and profile updates with optional GST/PAN numbers
+- Product catalog creation, editing, and image uploads
+- Categorized browsing with pagination
 
----
+### 📄 RFQ & Quotation Flow
+- Requirement posting with target prices, quantities, and deadlines
+- Seller quotation submission
+- Quote comparison and acceptance with order generation
 
-## 🏢 Business Management
+### 💬 Real-Time Chat
+- STOMP/SockJS real-time chat between buyer and seller
+- Persistent conversation history and unread message indicators
 
-- Register Business
-- Business Profile
-- Company Verification
-- GST & PAN Details
-- Upload Business Documents
-
----
-
-## 📦 Product Management
-
-- Browse Products
-- Add/Edit Products
-- Product Categories
-- Image Upload
-- Product Search & Filters
-
----
-
-## 📄 RFQ Management
-
-Buyers can:
-
-- Create RFQs
-- View Supplier Quotations
-- Compare Quotes
-- Accept Quotations
-
-Suppliers can:
-
-- View Available RFQs
-- Submit Quotations
-- Track RFQ Status
-
----
-
-## 💬 Real-Time Chat
-
-- Buyer ↔ Seller Messaging
-- Instant Updates
-- WebSocket Communication
-- Conversation History
-
----
-
-## 💳 Payments
-
-- Razorpay Checkout
-- Secure Payment Flow
-- Payment Confirmation
-
----
-
-## 🔔 Notifications
-
-- Order Updates
-- RFQ Status
-- Chat Notifications
-- Payment Alerts
-
----
-
-## 📱 Responsive Design
-
-- Mobile Friendly
-- Tablet Support
-- Desktop Optimized
-- Modern UI Components
+### 💳 Order & Payment Management
+- Order tracking across lifecycle states (`CONFIRMED` → `PROCESSING` → `SHIPPED` → `DELIVERED`)
+- Razorpay checkout integration with 18% GST calculation
+- Invoice viewing and download upon successful payment
 
 ---
 
@@ -115,313 +52,45 @@ Suppliers can:
 
 | Category | Technology |
 |-----------|------------|
-| Framework | React |
-| Build Tool | Vite |
-| Styling | Tailwind CSS |
-| Routing | React Router |
-| HTTP Client | Axios |
-| Authentication | JWT |
-| State Management | React Hooks / Context API |
-| Real-Time | WebSocket (SockJS + STOMP) |
-| Payment | Razorpay |
-| Deployment | Vercel |
-
----
-
-# 🏗 Application Architecture
-
-```text
-                User
-
-                 │
-
-                 ▼
-
-          React Application
-
-     ┌────────────────────────┐
-     │                        │
-     │ Authentication         │
-     │ Dashboard              │
-     │ Product Management     │
-     │ RFQ Module             │
-     │ Chat Module            │
-     │ Payment Module         │
-     │ Profile Management     │
-     └────────────────────────┘
-
-                 │
-
-           Axios API Calls
-
-                 │
-
-                 ▼
-
-       Spring Boot Backend API
-```
-
----
-
-# 📂 Project Structure
-
-```
-src
-├── assets
-├── components
-├── pages
-├── layouts
-├── hooks
-├── context
-├── services
-├── api
-├── utils
-├── routes
-├── styles
-└── App.jsx
-```
+| Library | React 18.3 |
+| Build Tool | Vite 5.3 |
+| Styling | Tailwind CSS 3.4 |
+| Data Fetching | TanStack React Query 5 |
+| HTTP Client | Axios 1.7 |
+| Real-Time | SockJS Client & STOMPjs |
+| Routing | React Router DOM 6 |
+| Toasts | React Hot Toast |
+| Icons | Lucide React |
 
 ---
 
 # 🚀 Getting Started
 
-## Clone Repository
-
-```bash
-git clone https://github.com/SarthakBhushan/Rozgar-Frontend.git
-
-cd Rozgar-Frontend
-```
-
----
-
-## Install Dependencies
-
+## 1. Install Dependencies
 ```bash
 npm install
 ```
 
-or
-
-```bash
-pnpm install
-```
-
----
-
-## Configure Environment
-
-Create a `.env` file.
-
+## 2. Configure Environment Variables
+Create a `.env` file in the project root:
 ```env
-VITE_API_URL=http://localhost:8080/api
-VITE_RAZORPAY_KEY_ID=your_key
+VITE_API_URL=http://localhost:8080/api/v1
+VITE_WS_URL=http://localhost:8080/ws
+VITE_RAZORPAY_KEY_ID=rzp_test_placeholder
 ```
 
----
-
-## Run Development Server
-
+## 3. Run Development Server
 ```bash
 npm run dev
 ```
+Application runs at `http://localhost:5173`.
 
-Application runs on
-
-```
-http://localhost:5173
-```
-
----
-
-## Build Production Version
-
+## 4. Build for Production
 ```bash
 npm run build
 ```
 
-Preview locally
-
-```bash
-npm run preview
-```
-
----
-
-# 🎨 UI Highlights
-
-- Clean Dashboard
-- Modern Card Layouts
-- Responsive Navigation
-- Interactive Tables
-- Search & Filters
-- Real-Time Chat Interface
-- Profile Management
-- Business Dashboard
-
----
-
-# 📸 Screenshots
-
-> Add screenshots after deployment.
-
-```
-Home Page
-
-Dashboard
-
-Business Profile
-
-Product Catalog
-
-RFQ Listing
-
-Quotation Details
-
-Chat Module
-
-Payment Screen
-```
-
----
-
-# 🔄 User Workflow
-
-```text
-Register
-
-      │
-
-Create Business
-
-      │
-
-Browse Products
-
-      │
-
-Create RFQ
-
-      │
-
-Receive Quotations
-
-      │
-
-Chat with Supplier
-
-      │
-
-Accept Quote
-
-      │
-
-Make Payment
-
-      │
-
-Track Order
-```
-
----
-
-# 🔗 Backend Integration
-
-The frontend communicates with the backend using REST APIs and WebSockets.
-
-Main integrations include:
-
-- Authentication APIs
-- Product APIs
-- Business APIs
-- RFQ APIs
-- Chat APIs
-- Payment APIs
-- Notification APIs
-
----
-
-# ⚡ Performance Optimizations
-
-- Lazy Loading
-- Code Splitting
-- Optimized Assets
-- Fast Vite Build
-- API Request Caching
-- Responsive Images
-
----
-
-# 🌍 Deployment
-
-Recommended deployment platforms:
-
-- Vercel
-- Netlify
-- GitHub Pages (Static)
-
-Configure the backend API URL before deployment.
-
----
-
-# 🔮 Future Improvements
-
-- AI-powered product recommendations
-- Advanced analytics dashboard
-- Dark mode
-- Push notifications
-- Offline support
-- Multi-language support
-- Progressive Web App (PWA)
-- Voice-assisted search
-
----
-
-# 🤝 Contributing
-
-Contributions are welcome.
-
-1. Fork the repository
-
-2. Create a feature branch
-
-```bash
-git checkout -b feature/new-feature
-```
-
-3. Commit changes
-
-```bash
-git commit -m "Add new feature"
-```
-
-4. Push
-
-```bash
-git push origin feature/new-feature
-```
-
-5. Open a Pull Request
-
 ---
 
 # 📄 License
-
-This project is licensed under the MIT License.
-
----
-
-# 👨‍💻 Author
-
-**Sarthak Bhushan**
-
-- GitHub: https://github.com/SarthakBhushan
-- LinkedIn: https://linkedin.com/in/sarthakbhushan
-
----
-
-<div align="center">
-
-⭐ If you found this project useful, consider giving it a star!
-
-</div>
+MIT License.

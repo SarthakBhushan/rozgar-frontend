@@ -1,14 +1,15 @@
-import { useState } from 'react'
-import { useMyCatalog, useCategories, useAddCatalogItem, useUpdateCatalogItem, useDeleteCatalogItem } from '../hooks/useApi'
+import { useState, useRef } from 'react'
+import { useMyCatalog, useCategories, useAddCatalogItem, useUpdateCatalogItem, useDeleteCatalogItem, useUploadCatalogImage } from '../hooks/useApi'
 import Spinner from '../components/ui/Spinner'
 import EmptyState from '../components/ui/EmptyState'
 import StatusBadge from '../components/ui/StatusBadge'
 import { formatCurrency } from '../lib/utils'
-import { Plus, Pencil, Trash2, X } from 'lucide-react'
+import { Plus, Pencil, Trash2, X, ImageOff, Camera } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 const ITEM_TYPES = ['PRODUCT', 'SERVICE']
 const STATUSES = ['ACTIVE', 'INACTIVE', 'OUT_OF_STOCK']
+const MAX_IMAGE_MB = 5
 
 function ItemForm({ initial, onClose, onSave }) {
   const { data: categories } = useCategories()
@@ -94,6 +95,54 @@ function ItemForm({ initial, onClose, onSave }) {
   )
 }
 
+function ItemImage({ item }) {
+  const fileInputRef = useRef(null)
+  const uploadImage = useUploadCatalogImage(item.id)
+
+  function handleFileChange(e) {
+    const file = e.target.files?.[0]
+    e.target.value = '' // allow re-selecting the same file later
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please choose an image file')
+      return
+    }
+    if (file.size > MAX_IMAGE_MB * 1024 * 1024) {
+      toast.error(`Image must be under ${MAX_IMAGE_MB}MB`)
+      return
+    }
+    uploadImage.mutate(file)
+  }
+
+  return (
+    <div className="relative flex-shrink-0">
+      <div className="w-14 h-14 rounded bg-gray-50 border border-gray-100 overflow-hidden flex items-center justify-center">
+        {item.imageUrl ? (
+          <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover" />
+        ) : (
+          <ImageOff className="w-4 h-4 text-gray-300" />
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={() => fileInputRef.current?.click()}
+        disabled={uploadImage.isPending}
+        className="absolute -bottom-1 -right-1 w-5 h-5 bg-navy-700 rounded-full flex items-center justify-center text-white hover:bg-navy-800 transition-colors disabled:opacity-50"
+        title={item.imageUrl ? 'Change image' : 'Add image'}
+      >
+        {uploadImage.isPending ? <Spinner size="sm" className="border-white border-t-transparent" /> : <Camera className="w-2.5 h-2.5" />}
+      </button>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handleFileChange}
+      />
+    </div>
+  )
+}
+
 export default function CatalogPage() {
   const [page, setPage] = useState(0)
   const { data, isLoading } = useMyCatalog(page)
@@ -148,6 +197,7 @@ export default function CatalogPage() {
           <div className="space-y-2">
             {data.content.map(item => (
               <div key={item.id} className="card flex items-center gap-4">
+                <ItemImage item={item} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-medium text-gray-900">{item.name}</span>

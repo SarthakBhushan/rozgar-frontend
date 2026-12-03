@@ -1,8 +1,11 @@
-import { createContext, useState, useContext, useCallback } from 'react'
+import { createContext, useState, useContext, useCallback, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { setUnauthorizedHandler } from '../lib/api'
 
 const AuthContext = createContext(null)
 
-export function AuthProvider({children}){
+export function AuthProvider({ children }){
+    const navigate = useNavigate()
     const [user, setUser] = useState(()=>{
         try{
             const stored = localStorage.getItem('rozgar_user')
@@ -13,7 +16,7 @@ export function AuthProvider({children}){
     })
 
     const login = useCallback((userData, token) =>{
-        localStorage.setItem('rozgar_token',token)
+        localStorage.setItem('rozgar_token', token)
         localStorage.setItem('rozgar_user', JSON.stringify(userData))
         setUser(userData)
     }, [])
@@ -23,6 +26,14 @@ export function AuthProvider({children}){
         localStorage.removeItem('rozgar_user')
         setUser(null)
     }, [])
+
+    useEffect(() => {
+        setUnauthorizedHandler(() => {
+            logout()
+            navigate('/login')
+        })
+        return () => setUnauthorizedHandler(null)
+    }, [logout, navigate])
 
     const isAuthenticated = Boolean(user && localStorage.getItem('rozgar_token'))
 

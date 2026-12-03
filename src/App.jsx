@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
-import { PublicLayout, ProtectedLayout } from './components/layout/AppLayout'
+import { PublicLayout, ProtectedLayout, AdminProtectedLayout } from './components/layout/AppLayout'
 
 // Pages
 import HomePage from './pages/HomePage'
@@ -10,6 +10,7 @@ import BusinessSetupPage from './pages/BusinessSetupPage'
 import BusinessesPage from './pages/BusinessesPage'
 import BusinessDetailPage from './pages/BusinessDetailPage'
 import CatalogPage from './pages/CatalogPage'
+import ProductDetailPage from './pages/ProductDetailPage'
 import PostRfqPage from './pages/PostRfqPage'
 import OpenRfqsPage from './pages/OpenRfqsPage'
 import MyRfqsPage from './pages/MyRfqsPage'
@@ -19,6 +20,8 @@ import OrderDetailPage from './pages/OrderDetailPage'
 import ChatListPage from './pages/ChatListPage'
 import ChatPage from './pages/ChatPage'
 import NotFoundPage from './pages/NotFoundPage'
+import AdminLoginPage from './pages/AdminLoginPage'
+import AdminDashboardPage from './pages/admin/AdminDashboardPage'
 
 export default function App() {
   return (
@@ -31,8 +34,15 @@ export default function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/businesses" element={<BusinessesPage />} />
         <Route path="/businesses/:id" element={<BusinessDetailPage />} />
+        <Route path="/products/:id" element={<ProductDetailPage/>} />
         <Route path="/rfq/open" element={<OpenRfqsPage />} />
         <Route path="/rfq/:id" element={<RfqDetailPage />} />
+      </Route>
+
+      {/* ── Admin ─────────────────────────────────────────────────────── */}
+      <Route path="/admin/login" element={<AdminLoginPage />} />
+      <Route element={<AdminProtectedLayout />}>
+        <Route path="/admin" element={<AdminDashboardPage />} />
       </Route>
 
       {/* ── Protected routes ──────────────────────────────────────────── */}
