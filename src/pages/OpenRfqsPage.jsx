@@ -56,7 +56,7 @@ function RfqCard({ rfq }) {
 
 export default function OpenRfqsPage() {
   const [page, setPage] = useState(0)
-  const { data, isLoading } = useOpenRfqs(page)
+  const { data, isLoading, isError } = useOpenRfqs(page)
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
@@ -74,6 +74,12 @@ export default function OpenRfqsPage() {
 
       {isLoading ? (
         <div className="flex justify-center py-16"><Spinner size="lg" /></div>
+      ) : isError ? (
+        <EmptyState
+          icon="⚠️"
+          title="Could not load open requirements"
+          description="Please check that the backend is running and try again."
+        />
       ) : data?.content?.length === 0 ? (
         <EmptyState
           icon="📋"

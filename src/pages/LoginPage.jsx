@@ -23,7 +23,7 @@ export default function LoginPage() {
         data.token
       )
       toast.success(`Welcome back, ${data.name.split(' ')[0]}!`)
-      navigate('/dashboard')
+      navigate(data.role === 'ADMIN' ? '/admin' : '/dashboard')
     } catch (err) {
       setError(getErrorMessage(err))
     }

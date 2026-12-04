@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useBusinesses } from '../hooks/useApi'
 import Spinner from '../components/ui/Spinner'
 import EmptyState from '../components/ui/EmptyState'
@@ -39,11 +39,12 @@ function BusinessCard({ business }) {
 }
 
 export default function BusinessesPage() {
+  const [searchParams] = useSearchParams()
   const [city, setCity] = useState('')
-  const [type, setType] = useState('')
+  const [type, setType] = useState(searchParams.get('type') || '')
   const [page, setPage] = useState(0)
 
-  const { data, isLoading } = useBusinesses({
+  const { data, isLoading, isError } = useBusinesses({
     city: city || undefined,
     type: type || undefined,
     page,
@@ -86,6 +87,12 @@ export default function BusinessesPage() {
 
       {isLoading ? (
         <div className="flex justify-center py-16"><Spinner size="lg" /></div>
+      ) : isError ? (
+        <EmptyState
+          icon="⚠️"
+          title="Could not load businesses"
+          description="Please check that the backend is running and try again."
+        />
       ) : data?.content?.length === 0 ? (
         <EmptyState
           icon="🏢"

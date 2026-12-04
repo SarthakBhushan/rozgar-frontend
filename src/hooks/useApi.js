@@ -113,6 +113,15 @@ export function useBrowseCatalog(params = {}) {
   })
 }
 
+export function useSearchCatalog(params = {}, enabled = true) {
+  return useQuery({
+    queryKey: ['search-catalog', params],
+    queryFn: () => api.get('/catalog/search', { params }).then(r => r.data.data),
+    enabled,
+    placeholderData: keepPreviousData,
+  })
+}
+
 export function useCatalogItem(id) {
   return useQuery({
     queryKey: ['catalog-item', id],
@@ -419,4 +428,36 @@ export function useVerifyPayment() {
         },
         onError: (e) => toast.error(getErrorMessage(e)),
     })
+}
+
+// ── Admin ────────────────────────────────────────────────────────────────
+
+export function useAdminBusinesses(status = 'PENDING', page = 0) {
+  return useQuery({
+    queryKey: ['admin-businesses', status, page],
+    queryFn: () =>
+      api.get('/admin/businesses', { params: { status, page, size: 12 } }).then(r => r.data.data),
+  })
+}
+
+export function useUpdateBusinessStatus() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, status }) =>
+      api.put(`/admin/businesses/${id}/status`, null, { params: { status } }).then(r => r.data.data),
+    onSuccess: (_, variables) => {
+      qc.invalidateQueries({ queryKey: ['admin-businesses'] })
+      qc.invalidateQueries({ queryKey: ['admin-analytics'] })
+      qc.invalidateQueries({ queryKey: ['businesses'] })
+      toast.success(`Business marked as ${variables.status}`)
+    },
+    onError: (e) => toast.error(getErrorMessage(e)),
+  })
+}
+
+export function useAdminAnalytics() {
+  return useQuery({
+    queryKey: ['admin-analytics'],
+    queryFn: () => api.get('/admin/analytics').then(r => r.data.data),
+  })
 }

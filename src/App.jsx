@@ -11,6 +11,7 @@ import BusinessesPage from './pages/BusinessesPage'
 import BusinessDetailPage from './pages/BusinessDetailPage'
 import CatalogPage from './pages/CatalogPage'
 import ProductDetailPage from './pages/ProductDetailPage'
+import SearchResultsPage from './pages/SearchResultsPage'
 import PostRfqPage from './pages/PostRfqPage'
 import OpenRfqsPage from './pages/OpenRfqsPage'
 import MyRfqsPage from './pages/MyRfqsPage'
@@ -35,6 +36,7 @@ export default function App() {
         <Route path="/businesses" element={<BusinessesPage />} />
         <Route path="/businesses/:id" element={<BusinessDetailPage />} />
         <Route path="/products/:id" element={<ProductDetailPage/>} />
+        <Route path="/search" element={<SearchResultsPage />} />
         <Route path="/rfq/open" element={<OpenRfqsPage />} />
         <Route path="/rfq/:id" element={<RfqDetailPage />} />
       </Route>

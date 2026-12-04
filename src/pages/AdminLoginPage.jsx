@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useLogin } from '../hooks/useApi'
 import { useAuth } from '../context/AuthContext'
 import { getErrorMessage } from '../lib/utils'
 import toast from 'react-hot-toast'
 import Spinner from '../components/ui/Spinner'
+import { ArrowLeft, Lock, ShieldCheck } from 'lucide-react'
 
 export default function AdminLoginPage() {
   const navigate = useNavigate()
@@ -34,54 +35,76 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-gray-950">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <div className="w-9 h-9 bg-navy-700 rounded flex items-center justify-center mx-auto mb-4">
-            <span className="text-white font-bold text-sm">K</span>
-          </div>
-          <h1 className="text-xl font-bold text-white mb-1">Admin sign in</h1>
-          <p className="text-sm text-gray-400">Restricted access — KaroBiz staff only</p>
-        </div>
+    <div className="min-h-screen bg-gradient-to-br from-navy-900 via-navy-800 to-gray-950 flex flex-col justify-center px-4 py-12">
+      <div className="w-full max-w-md mx-auto">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-200 hover:text-white mb-6"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to KaroBiz marketplace
+        </Link>
 
-        <form onSubmit={handleSubmit} className="space-y-4 bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <div>
-            <label className="label text-gray-300">Email address</label>
-            <input
-              className="input"
-              type="email"
-              value={form.email}
-              onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
-              required
-              autoFocus
-            />
-          </div>
-          <div>
-            <label className="label text-gray-300">Password</label>
-            <input
-              className="input"
-              type="password"
-              value={form.password}
-              onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
-              required
-            />
-          </div>
-
-          {error && (
-            <div className="bg-red-950 border border-red-800 text-red-300 text-sm px-3 py-2 rounded">
-              {error}
+        <div className="bg-white rounded-2xl shadow-2xl border border-white/10 overflow-hidden">
+          <div className="bg-navy-900 px-6 py-5 border-b border-navy-800 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-ember-500 rounded-lg flex items-center justify-center text-white font-bold text-sm">
+                K
+              </div>
+              <div>
+                <h1 className="text-base font-bold text-white leading-tight">KaroBiz Admin Portal</h1>
+                <p className="text-xs text-blue-200">Verification &amp; Platform Operations</p>
+              </div>
             </div>
-          )}
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 px-2.5 py-1 rounded-full">
+              <ShieldCheck className="w-3.5 h-3.5" /> Staff Only
+            </span>
+          </div>
 
-          <button
-            type="submit"
-            className="btn-primary w-full py-3 flex items-center justify-center gap-2"
-            disabled={loginMutation.isPending}
-          >
-            {loginMutation.isPending && <Spinner size="sm" />}
-            Sign in
-          </button>
-        </form>
+          <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <div>
+              <label className="label">Admin Email</label>
+              <input
+                className="input"
+                type="email"
+                placeholder="admin@karobiz.in"
+                value={form.email}
+                onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
+                required
+                autoFocus
+              />
+            </div>
+            <div>
+              <label className="label">Password</label>
+              <input
+                className="input"
+                type="password"
+                placeholder="Enter admin password"
+                value={form.password}
+                onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
+                required
+              />
+            </div>
+
+            {error && (
+              <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium px-3 py-2.5 rounded-lg">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="btn-primary w-full py-3 flex items-center justify-center gap-2 rounded-xl"
+              disabled={loginMutation.isPending}
+            >
+              {loginMutation.isPending ? <Spinner size="sm" /> : <Lock className="w-4 h-4" />}
+              Sign in to Admin Console
+            </button>
+
+            <p className="text-[11px] text-gray-400 text-center pt-1">
+              Non-admin accounts are rejected automatically.
+            </p>
+          </form>
+        </div>
       </div>
     </div>
   )
