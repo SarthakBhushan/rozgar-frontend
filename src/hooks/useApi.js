@@ -105,10 +105,11 @@ export function useCategories() {
   })
 }
 
-export function useBrowseCatalog(params = {}) {
+export function useBrowseCatalog(params = {}, enabled = true) {
   return useQuery({
     queryKey: ['browse-catalog', params],
     queryFn: () => api.get('/catalog/browse', { params }).then(r => r.data.data),
+    enabled,
     placeholderData: keepPreviousData,
   })
 }

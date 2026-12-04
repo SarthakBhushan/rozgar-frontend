@@ -140,6 +140,7 @@ export default function SearchResultsPage() {
       page,
       size: 12,
     },
+    !isSearching
   )
 
   const results = isSearching ? searchData?.items : browseData
